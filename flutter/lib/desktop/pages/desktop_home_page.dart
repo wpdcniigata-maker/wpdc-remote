@@ -87,17 +87,25 @@ class _DesktopHomePageState extends State<DesktopHomePage>
         ),
       Align(
         alignment: Alignment.center,
-        child: Column(
+        child: Container(
+          width: 180,
+          margin: const EdgeInsets.symmetric(vertical: 12),
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: const Color(0xFF154C91),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: const Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              loadLogo(),
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 8),
-                child: Text('WPDC Remote Pro',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-              ),
-              const Text('Media Support'),
+              Icon(Icons.support_agent, color: Colors.white, size: 30),
+              SizedBox(height: 6),
+              Text('WPDC Remote Pro', textAlign: TextAlign.center,
+                style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+              Text('Media Support', style: TextStyle(color: Colors.white70)),
             ],
           ),
+        ),
       ),
       buildTip(context),
       if (!isOutgoingOnly) buildIDBoard(context),
