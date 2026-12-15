@@ -87,7 +87,17 @@ class _DesktopHomePageState extends State<DesktopHomePage>
         ),
       Align(
         alignment: Alignment.center,
-        child: loadLogo(),
+        child: Column(
+            children: [
+              loadLogo(),
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 8),
+                child: Text('WPDC Remote Pro',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+              ),
+              const Text('Media Support'),
+            ],
+          ),
       ),
       buildTip(context),
       if (!isOutgoingOnly) buildIDBoard(context),
