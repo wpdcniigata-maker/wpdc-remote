@@ -79,6 +79,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
     final isIncomingOnly = bind.isIncomingOnly();
     final isOutgoingOnly = bind.isOutgoingOnly();
     final children = <Widget>[
+      if (!isOutgoingOnly) buildPresetPasswordWarning(),
 
       if (bind.isCustomClient())
         Align(
@@ -107,10 +108,9 @@ class _DesktopHomePageState extends State<DesktopHomePage>
           ),
         ),
       ),
-      const Padding(
-        padding: EdgeInsets.all(12),
-        child: Text('リモートサポート管理者用', textAlign: TextAlign.center),
-      ),
+      buildTip(context),
+      if (!isOutgoingOnly) buildIDBoard(context),
+      if (!isOutgoingOnly) buildPasswordBoard(context),
       FutureBuilder<Widget>(
         future: Future.value(
             Obx(() => buildHelpCards(stateGlobal.updateUrl.value))),
