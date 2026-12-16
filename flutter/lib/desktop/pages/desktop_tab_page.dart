@@ -18,8 +18,50 @@ class DesktopTabPage extends StatefulWidget {
   @override
   State<DesktopTabPage> createState() => _DesktopTabPageState();
 
-  static void onAddSetting(
-      {SettingsTabKey initialPage = SettingsTabKey.general}) {
+  static bool _pinDialogOpen = false;
+  static DateTime? _retryAfter;
+  static int _failedPins = 0;
+
+  static Future<void> onAddSetting(
+      {SettingsTabKey initialPage = SettingsTabKey.general}) async {
+    if (_pinDialogOpen) return;
+    final context = Get.context;
+    if (context == null) return;
+    if (_retryAfter != null && DateTime.now().isBefore(_retryAfter!)) {
+      await showDialog<void>(context: context, builder: (ctx) => AlertDialog(
+        title: const Text('設定ロック'),
+        content: const Text('30秒後に再試行してください。'),
+        actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('OK'))],
+      ));
+      return;
+    }
+    _pinDialogOpen = true;
+    String pin = '';
+    bool? accepted;
+    try {
+      accepted = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
+        title: const Text('管理者認証'),
+        content: TextField(autofocus: true, obscureText: true,
+          keyboardType: TextInputType.number, maxLength: 4,
+          onChanged: (value) => pin = value,
+          onSubmitted: (_) => Navigator.pop(ctx, pin == '0516'),
+          decoration: const InputDecoration(labelText: '管理者PIN')),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('キャンセル')),
+          TextButton(onPressed: () => Navigator.pop(ctx, pin == '0516'), child: const Text('解除')),
+        ],
+      ));
+    } finally {
+      _pinDialogOpen = false;
+    }
+    if (accepted != true) {
+      if (accepted == false && ++_failedPins >= 3) {
+        _retryAfter = DateTime.now().add(const Duration(seconds: 30));
+        _failedPins = 0;
+      }
+      return;
+    }
+    _failedPins = 0;
     try {
       DesktopTabController tabController = Get.find<DesktopTabController>();
       tabController.add(TabInfo(
