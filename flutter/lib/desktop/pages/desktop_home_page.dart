@@ -101,7 +101,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
             children: [
               Icon(Icons.support_agent, color: Colors.white, size: 30),
               SizedBox(height: 6),
-              Text('WPDC Remote Pro', textAlign: TextAlign.center,
+              Text('WPDC Support', textAlign: TextAlign.center,
                 style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
               Text('Media Support', style: TextStyle(color: Colors.white70)),
             ],
