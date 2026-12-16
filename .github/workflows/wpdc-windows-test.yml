@@ -1,7 +1,7 @@
 name: WPDC Support Windows x64 test
 on:
   push:
-    branches: [wpdc/support-windows-v01]
+    branches: [wpdc/support-windows-v02]
   workflow_dispatch:
 permissions:
   contents: read
@@ -434,6 +434,6 @@ jobs:
       - name: Upload WPDC Support portable test executable
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: wpdc-support-windows-x64-test
+          name: wpdc-support-windows-x64-v02
           path: ./SignOutput/*.exe
           if-no-files-found: error
