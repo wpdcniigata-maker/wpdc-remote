@@ -88,7 +88,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
         alignment: Alignment.center,
         child: Container(
           width: 180,
-          margin: const EdgeInsets.symmetric(vertical: 12),
+          margin: const EdgeInsets.symmetric(vertical: 6),
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
             color: const Color(0xFF154C91),
@@ -99,18 +99,18 @@ class _DesktopHomePageState extends State<DesktopHomePage>
             children: [
               Icon(Icons.support_agent, color: Colors.white, size: 30),
               SizedBox(height: 6),
-              Text('WPDC Support', textAlign: TextAlign.center,
+              Text('WPDC PC Support', textAlign: TextAlign.center,
                 style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
               Text('Media Support', style: TextStyle(color: Colors.white70)),
             ],
           ),
         ),
       ),
-      buildTip(context),
+
       if (!isOutgoingOnly) buildIDBoard(context),
       if (!isOutgoingOnly) buildPasswordBoard(context),
       const Padding(
-        padding: EdgeInsets.all(16),
+        padding: EdgeInsets.all(8),
         child: Text('上記のIDとワンタイムパスワードをサポート担当者にお伝えください。', textAlign: TextAlign.center),
       ),
       if (!isIncomingOnly) OnlineStatusWidget(onSvcStatusChanged: () {}),
@@ -157,14 +157,13 @@ class _DesktopHomePageState extends State<DesktopHomePage>
           children: [
             Column(
               children: [
-                SingleChildScrollView(
+                Expanded(child: SingleChildScrollView(
                   controller: _leftPaneScrollController,
                   child: Column(
                     key: _childKey,
                     children: children,
                   ),
-                ),
-                Expanded(child: Container())
+                )),
               ],
             ),
             if (isOutgoingOnly)
@@ -494,7 +493,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
     if (isWindows && !bind.isDisableInstallation()) {
       if (!bind.mainIsInstalled()) {
         return buildInstallCard(
-            "", bind.isOutgoingOnly() ? "" : "install_tip", "Install",
+            "", "管理者権限の画面は操作できない場合があります。", "Install",
             () async {
           await rustDeskWinManager.closeAllSubWindows();
           bind.mainGotoInstall();
@@ -904,7 +903,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
       final size = renderObject.size;
       if (size != imcomingOnlyHomeSize) {
         imcomingOnlyHomeSize = size;
-        windowManager.setSize(getIncomingOnlyHomeSize());
+        windowManager.setSize(const Size(400, 560));
       }
     }
   }
