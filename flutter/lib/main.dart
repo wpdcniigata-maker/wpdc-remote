@@ -133,6 +133,9 @@ Future<void> initEnv(String appType) async {
 void runMainApp(bool startService) async {
   // register uni links
   await initEnv(kAppTypeMain);
+  await bind.mainSetOption(key: 'verification-method', value: 'use-temporary-password');
+  await bind.mainSetOption(key: 'approve-mode', value: 'password');
+  bind.mainUpdateTemporaryPassword();
   checkUpdate();
   // trigger connection status updater
   await bind.mainCheckConnectStatus();
