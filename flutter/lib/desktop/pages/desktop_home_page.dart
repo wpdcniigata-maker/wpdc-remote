@@ -111,7 +111,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
       if (!isOutgoingOnly) buildPasswordBoard(context),
       const Padding(
         padding: EdgeInsets.all(8),
-        child: Text('上記のIDとワンタイムパスワードをサポート担当者にお伝えください。', textAlign: TextAlign.center),
+        child: Text('上記のIDをサポート担当者にお伝えください。接続要求が届いたら承認してください。', textAlign: TextAlign.center),
       ),
       if (!isIncomingOnly) OnlineStatusWidget(onSvcStatusChanged: () {}),
       FutureBuilder<Widget>(
