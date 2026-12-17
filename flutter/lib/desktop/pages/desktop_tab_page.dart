@@ -94,13 +94,13 @@ class _DesktopTabPageState extends State<DesktopTabPage> {
         page: DesktopHomePage(
           key: const ValueKey(kTabLabelHomePage),
         )));
-    if (bind.isIncomingOnly()) {
+    {
       tabController.onSelected = (key) {
         if (key == kTabLabelHomePage) {
-          windowManager.setSize(getIncomingOnlyHomeSize());
+          windowManager.setSize(const Size(400, 560));
           setResizable(false);
         } else {
-          windowManager.setSize(getIncomingOnlySettingsSize());
+          windowManager.setSize(const Size(850, 650));
           setResizable(true);
         }
       };
