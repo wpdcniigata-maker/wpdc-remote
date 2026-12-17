@@ -1,7 +1,7 @@
 name: WPDC Support Windows x64 test
 on:
   push:
-    branches: [wpdc/support-windows-v06]
+    branches: [wpdc/support-windows-v07]
   workflow_dispatch:
 permissions:
   contents: read
@@ -288,6 +288,12 @@ jobs:
           python3 -m pip install Pillow
           python3 -c "import base64,io; from PIL import Image; im=Image.open(io.BytesIO(base64.b64decode(open('wpdc-icon.png.base64').read()))).convert('RGBA'); im=im.resize((256,256),Image.Resampling.LANCZOS); im.save('flutter/windows/runner/resources/app_icon.ico',sizes=[(16,16),(24,24),(32,32),(48,48),(64,64),(128,128),(256,256)])"
 
+      - name: Apply icon to portable packer resources
+        shell: pwsh
+        run: |
+          Copy-Item flutter/windows/runner/resources/app_icon.ico res/icon.ico -Force
+          if ((Get-FileHash flutter/windows/runner/resources/app_icon.ico).Hash -ne (Get-FileHash res/icon.ico).Hash) { throw 'Icon resource mismatch' }
+
       - name: Build rustdesk
         run: |
           # Windows: build RustDesk
@@ -439,6 +445,6 @@ jobs:
       - name: Upload WPDC Support portable test executable
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: wpdc-support-windows-x64-v06
+          name: wpdc-support-windows-x64-v07
           path: ./SignOutput/*.exe
           if-no-files-found: error
