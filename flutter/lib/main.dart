@@ -134,7 +134,7 @@ void runMainApp(bool startService) async {
   // register uni links
   await initEnv(kAppTypeMain);
   await bind.mainSetOption(key: 'verification-method', value: 'use-temporary-password');
-  await bind.mainSetOption(key: 'approve-mode', value: 'password');
+  await bind.mainSetOption(key: 'approve-mode', value: 'click');
   bind.mainUpdateTemporaryPassword();
   checkUpdate();
   // trigger connection status updater
