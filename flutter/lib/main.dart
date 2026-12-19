@@ -155,6 +155,14 @@ void runMainApp(bool startService) async {
   windowManager.waitUntilReadyToShow(windowOptions, () async {
     // Restore the location of the main window before window hide or show.
     await restoreWindowPosition(WindowType.Main);
+    if (isWindows) {
+      await windowManager.setMinimumSize(const Size(850, 600));
+      final size = await windowManager.getSize();
+      if (size.width < 850 || size.height < 600) {
+        await windowManager.setSize(const Size(1000, 650));
+        await windowManager.center();
+      }
+    }
     if (isWindows && !bind.isIncomingOnly()) {
       await windowManager.setMinimumSize(const Size(850, 600));
       final currentSize = await windowManager.getSize();
