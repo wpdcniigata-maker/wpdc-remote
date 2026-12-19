@@ -1,8 +1,8 @@
-name: WPDC Intel Mac test build
+name: WPDC PC Support macOS test build
 on:
   push:
     branches:
-      - wpdc/remote-pro-macos-ui-v01
+      - wpdc/support-macos-v01
   workflow_dispatch:
 permissions:
   contents: read
@@ -87,7 +87,17 @@ jobs:
               extra-build-args: "",
               extra-cargo-features: "",
               arch: x86_64,
+              label: Intel,
               vcpkg-triplet: x64-osx,
+            }
+          - {
+              target: aarch64-apple-darwin,
+              os: macos-26,
+              extra-build-args: "",
+              extra-cargo-features: "",
+              arch: aarch64,
+              label: Apple-Silicon,
+              vcpkg-triplet: arm64-osx,
             }
     steps:
       - name: Export GitHub Actions cache environment variables
@@ -104,41 +114,6 @@ jobs:
           persist-credentials: false
           submodules: recursive
 
-      - name: Import the codesign cert
-        if: env.MACOS_P12_BASE64 != null
-        uses: apple-actions/import-codesign-certs@253ddeeac23f2bdad1646faac5c8c2832e800071 # v1
-        with:
-          p12-file-base64: ${{ secrets.MACOS_P12_BASE64 }}
-          p12-password: ${{ secrets.MACOS_P12_PASSWORD }}
-          keychain: rustdesk
-          keychain-password: ${{ secrets.MACOS_P12_PASSWORD }}
-
-      - name: Check sign and import sign key
-        if: env.MACOS_P12_BASE64 != null
-        run: |
-          security default-keychain -s rustdesk.keychain
-          security find-identity -v
-
-      - name: Import notarize key
-        if: env.MACOS_P12_BASE64 != null
-        uses: timheuer/base64-to-file@adaa40c0c581f276132199d4cf60afa07ce60eac # v1.2
-        with:
-          # https://gregoryszorc.com/docs/apple-codesign/stable/apple_codesign_rcodesign.html#notarizing-and-stapling
-          fileName: rustdesk.json
-          fileDir: ${{ github.workspace }}
-          encodedString: ${{ secrets.MACOS_NOTARIZE_JSON }}
-
-      - name: Install rcodesign tool
-        if: env.MACOS_P12_BASE64 != null
-        shell: bash
-        run: |
-          pushd /tmp
-          wget https://github.com/indygreg/apple-platform-rs/releases/download/apple-codesign%2F0.22.0/apple-codesign-0.22.0-macos-universal.tar.gz
-          echo "7031ee75ca2a55c558071701078517c05d959e012dd87833ac6b4a23c5ff52b9  apple-codesign-0.22.0-macos-universal.tar.gz" | shasum -a 256 -c -
-          tar -zxvf apple-codesign-0.22.0-macos-universal.tar.gz
-          mv apple-codesign-0.22.0-macos-universal/rcodesign /usr/local/bin
-          popd
-
       - name: Install build runtime
         run: |
           # No `llvm`: bindgen loads Xcode's libclang first, and Homebrew has no Intel bottles,
@@ -152,6 +127,7 @@ jobs:
           fi
 
       - name: Install NASM
+        if: matrix.job.arch == 'x86_64'
         run: |
           # Install NASM 2.16.x from official release.
           # Do NOT use `brew install nasm` which installs NASM 3.x.
@@ -272,6 +248,24 @@ jobs:
           cargo -V
           rustc -V
 
+      - name: Generate WPDC PC Support macOS icon
+        shell: bash
+        run: |
+          set -euo pipefail
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          python3 -c "import base64,pathlib,sys; pathlib.Path(sys.argv[1]).write_bytes(base64.b64decode(pathlib.Path('wpdc-macos-icon.png.base64').read_text()))" "$work/source.png"
+          mkdir -p "$work/WPDC.iconset"
+          for pt in 16 32 128 256 512; do
+            sips -z "$pt" "$pt" "$work/source.png" --out "$work/WPDC.iconset/icon_${pt}x${pt}.png" >/dev/null
+            sips -z "$((pt * 2))" "$((pt * 2))" "$work/source.png" --out "$work/WPDC.iconset/icon_${pt}x${pt}@2x.png" >/dev/null
+          done
+          iconutil -c icns "$work/WPDC.iconset" -o flutter/macos/Runner/AppIcon.icns
+          # The connection-manager icon and title bar use this Flutter asset.
+          sips -z 256 256 "$work/source.png" --out flutter/assets/icon.png >/dev/null
+          test -s flutter/macos/Runner/AppIcon.icns
+          file flutter/macos/Runner/AppIcon.icns
+
       - name: Build rustdesk
         run: |
           if [ "${{ matrix.job.target }}" = "aarch64-apple-darwin" ]; then
@@ -305,6 +299,11 @@ jobs:
       - name: Re-sign completed test app and verify integrity
         run: |
           APP=./flutter/build/macos/Build/Products/Release/RustDesk.app
+          test -s "$APP/Contents/Resources/AppIcon.icns"
+          cmp flutter/macos/Runner/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
+          /usr/libexec/PlistBuddy -c "Print CFBundleDisplayName" "$APP/Contents/Info.plist" | grep -Fx "WPDC PC Support"
+          EXPECTED_ARCH="${{ matrix.job.arch == 'aarch64' && 'arm64' || 'x86_64' }}"
+          lipo -verify_arch "$EXPECTED_ARCH" "$APP/Contents/MacOS/RustDesk"
           codesign --force --deep --sign - "$APP"
           codesign --verify --deep --strict --verbose=2 "$APP"
 
@@ -314,13 +313,19 @@ jobs:
           CREATE_DMG="$(command -v create-dmg)"
           CREATE_DMG="$(readlink -f "$CREATE_DMG")"
           sed -i -e 's/MAXIMUM_UNMOUNTING_ATTEMPTS=3/MAXIMUM_UNMOUNTING_ATTEMPTS=7/' "$CREATE_DMG"
-          create-dmg --icon "RustDesk.app" 200 190 --hide-extension "RustDesk.app" --window-size 800 400 --app-drop-link 600 185 rustdesk-${{ env.VERSION }}-${{ matrix.job.arch }}.dmg ./flutter/build/macos/Build/Products/Release/RustDesk.app
+          DMG="WPDC-PC-Support-macOS-${{ matrix.job.label }}.dmg"
+          create-dmg --volname "WPDC PC Support" --icon "RustDesk.app" 200 190 --hide-extension "RustDesk.app" --window-size 800 400 --app-drop-link 600 185 "$DMG" ./flutter/build/macos/Build/Products/Release/RustDesk.app
+          hdiutil verify "$DMG"
+          shasum -a 256 "$DMG" > "$DMG.sha256"
 
       - name: Upload unsigned macOS app
         if: env.UPLOAD_ARTIFACT == 'true'
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: wpdc-remote-pro-test-macos-${{ matrix.job.arch }}
-          path: rustdesk-${{ env.VERSION }}-${{ matrix.job.arch }}.dmg # can not upload the directory directly or tar.gz, which destroy the link structure, causing the codesign failed
+          name: WPDC-PC-Support-macOS-${{ matrix.job.label }}
+          path: |
+            WPDC-PC-Support-macOS-${{ matrix.job.label }}.dmg
+            WPDC-PC-Support-macOS-${{ matrix.job.label }}.dmg.sha256
+          if-no-files-found: error
 
 
