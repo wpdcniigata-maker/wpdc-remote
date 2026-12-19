@@ -283,6 +283,17 @@ jobs:
         shell: bash
         run: echo "SODIUM_LIB_DIR=$VCPKG_ROOT/installed/${{ matrix.job.vcpkg-triplet }}/lib" >> "$GITHUB_ENV"
 
+      - name: Prepare WPDC Windows icon
+        run: |
+          python3 -m pip install Pillow
+          python3 -c "import base64,io; from PIL import Image; im=Image.open(io.BytesIO(base64.b64decode(open('wpdc-icon.png.base64').read()))).convert('RGBA'); im=im.resize((256,256),Image.Resampling.LANCZOS); im.save('flutter/windows/runner/resources/app_icon.ico',sizes=[(16,16),(24,24),(32,32),(48,48),(64,64),(128,128),(256,256)])"
+
+      - name: Apply icon to portable packer resources
+        shell: pwsh
+        run: |
+          Copy-Item flutter/windows/runner/resources/app_icon.ico res/icon.ico -Force
+          if ((Get-FileHash flutter/windows/runner/resources/app_icon.ico).Hash -ne (Get-FileHash res/icon.ico).Hash) { throw 'Icon resource mismatch' }
+
       - name: Build rustdesk
         run: |
           # Windows: build RustDesk
