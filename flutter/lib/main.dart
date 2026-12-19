@@ -155,6 +155,14 @@ void runMainApp(bool startService) async {
   windowManager.waitUntilReadyToShow(windowOptions, () async {
     // Restore the location of the main window before window hide or show.
     await restoreWindowPosition(WindowType.Main);
+    if (isWindows && !bind.isIncomingOnly()) {
+      await windowManager.setMinimumSize(const Size(850, 600));
+      final currentSize = await windowManager.getSize();
+      if (currentSize.width < 850 || currentSize.height < 600) {
+        await windowManager.setSize(const Size(1000, 650));
+        await windowManager.center();
+      }
+    }
     // Check the startup argument, if we successfully handle the argument, we keep the main window hidden.
     final handledByUniLinks = await initUniLinks();
     debugPrint("handled by uni links: $handledByUniLinks");
