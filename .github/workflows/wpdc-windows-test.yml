@@ -1,7 +1,7 @@
-name: WPDC Support Windows x64 test
+name: WPDC Remote Pro Windows x64 test
 on:
   push:
-    branches: [wpdc/support-windows-v01]
+    branches: [wpdc/remote-pro-windows-v01]
   workflow_dispatch:
 permissions:
   contents: read
@@ -429,11 +429,11 @@ jobs:
           python3 ./generate.py -f ../../rustdesk/ -o . -e ../../rustdesk/rustdesk.exe
           popd
           mkdir -p ./SignOutput
-          mv ./target/release/rustdesk-portable-packer.exe ./SignOutput/WPDC-Support-x64.exe
+          mv ./target/release/rustdesk-portable-packer.exe ./SignOutput/WPDC-Remote-Pro-x64.exe
 
-      - name: Upload WPDC Support portable test executable
+      - name: Upload WPDC Remote Pro portable test executable
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: wpdc-support-windows-x64-test
+          name: wpdc-remote-pro-windows-x64-v01
           path: ./SignOutput/*.exe
           if-no-files-found: error
