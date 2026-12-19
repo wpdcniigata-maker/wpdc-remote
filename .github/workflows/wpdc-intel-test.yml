@@ -126,7 +126,7 @@ jobs:
               brew install pkg-config
           fi
 
-      - name: Install NASM
+      - name: Install NASM 2.16.03 (Intel)
         if: matrix.job.arch == 'x86_64'
         run: |
           # Install NASM 2.16.x from official release.
@@ -138,6 +138,29 @@ jobs:
           unzip nasm-2.16.03-macosx.zip
           sudo cp nasm-2.16.03/nasm /usr/local/bin/nasm
           nasm --version
+
+      - name: Build native NASM 2.16.03 (Apple Silicon)
+        if: matrix.job.arch == 'aarch64'
+        shell: bash
+        run: |
+          # The aom port requires NASM even on arm64. Build the pinned release
+          # from source to avoid Rosetta and the incompatible NASM 3.x.
+          set -euo pipefail
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          cd "$work"
+          curl --fail --location --retry 3 -o nasm-2.16.03.tar.xz https://www.nasm.us/pub/nasm/releasebuilds/2.16.03/nasm-2.16.03.tar.xz
+          # SHA-256 from FreeBSD ports devel/nasm/distinfo, commit 264dd71e.
+          echo "1412a1c760bbd05db026b6c0d1657affd6631cd0a63cddb6f73cc6d4aa616148  nasm-2.16.03.tar.xz" | shasum -a 256 -c -
+          tar -xf nasm-2.16.03.tar.xz
+          cd nasm-2.16.03
+          ./configure
+          make -j "$(sysctl -n hw.ncpu)" nasm
+          install -d "$RUNNER_TEMP/wpdc-nasm/bin"
+          install -m 755 nasm "$RUNNER_TEMP/wpdc-nasm/bin/nasm"
+          "$RUNNER_TEMP/wpdc-nasm/bin/nasm" --version
+          lipo "$RUNNER_TEMP/wpdc-nasm/bin/nasm" -verify_arch arm64
+          echo "$RUNNER_TEMP/wpdc-nasm/bin" >> "$GITHUB_PATH"
 
       - name: Install flutter
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
@@ -303,7 +326,9 @@ jobs:
           cmp flutter/macos/Runner/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
           /usr/libexec/PlistBuddy -c "Print CFBundleDisplayName" "$APP/Contents/Info.plist" | grep -Fx "WPDC PC Support"
           EXPECTED_ARCH="${{ matrix.job.arch == 'aarch64' && 'arm64' || 'x86_64' }}"
-          lipo -verify_arch "$EXPECTED_ARCH" "$APP/Contents/MacOS/RustDesk"
+          EXECUTABLE="$(/usr/libexec/PlistBuddy -c "Print CFBundleExecutable" "$APP/Contents/Info.plist")"
+          lipo "$APP/Contents/MacOS/$EXECUTABLE" -archs
+          lipo "$APP/Contents/MacOS/$EXECUTABLE" -verify_arch "$EXPECTED_ARCH"
           codesign --force --deep --sign - "$APP"
           codesign --verify --deep --strict --verbose=2 "$APP"
 
