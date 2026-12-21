@@ -1,7 +1,7 @@
-name: WPDC Support Windows x64 test
+name: WPDC PC Support Windows v08 (preconfigured)
 on:
   push:
-    branches: [wpdc/support-windows-v07]
+    branches: [wpdc/support-windows-v08]
   workflow_dispatch:
 permissions:
   contents: read
