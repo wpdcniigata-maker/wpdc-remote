@@ -2516,6 +2516,23 @@ pub fn rustdesk_interval(i: Interval) -> ThrottledInterval {
 }
 
 pub fn load_custom_client() {
+    // WPDC Remote Pro is distributed as a ready-to-use operator client. Apply the
+    // company rendezvous/relay defaults in native initialization, before the
+    // GUI, portable process, or background service reads its configuration.
+    // Saved administrator settings and signed custom settings retain priority.
+    #[cfg(any(target_os = "windows", target_os = "macos"))]
+    {
+        let mut defaults = config::DEFAULT_SETTINGS.write().unwrap();
+        for (key, value) in [
+            ("custom-rendezvous-server", "wpdc-remote.synology.me"),
+            ("relay-server", "wpdc-remote.synology.me"),
+            ("key", "iIeH3AZI+3QdeFb6+eyySN8OyL1Hxo3uc3KfeEP+w5M="),
+        ] {
+            defaults
+                .entry(key.to_owned())
+                .or_insert_with(|| value.to_owned());
+        }
+    }
     #[cfg(debug_assertions)]
     if let Ok(data) = std::fs::read_to_string("./custom.txt") {
         read_custom_client(data.trim());
