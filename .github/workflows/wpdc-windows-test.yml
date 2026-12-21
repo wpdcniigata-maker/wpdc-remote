@@ -1,7 +1,7 @@
-name: WPDC Remote Pro Windows x64 test
+name: WPDC Remote Pro Windows x64 v03 (preconfigured)
 on:
   push:
-    branches: [wpdc/remote-pro-windows-v02]
+    branches: [wpdc/remote-pro-windows-v03]
   workflow_dispatch:
 permissions:
   contents: read
@@ -445,6 +445,6 @@ jobs:
       - name: Upload WPDC Remote Pro portable test executable
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: wpdc-remote-pro-windows-x64-v02
+          name: wpdc-remote-pro-windows-x64-v03
           path: ./SignOutput/*.exe
           if-no-files-found: error
