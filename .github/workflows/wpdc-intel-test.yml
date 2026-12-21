@@ -1,8 +1,8 @@
-name: WPDC PC Support macOS test build
+name: WPDC PC Support macOS v02 (preconfigured)
 on:
   push:
     branches:
-      - wpdc/support-macos-v01
+      - wpdc/support-macos-v02
   workflow_dispatch:
 permissions:
   contents: read
